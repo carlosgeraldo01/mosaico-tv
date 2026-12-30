@@ -161,6 +161,12 @@ int Connection::Fill(int timeout_ms) {
 }
 
 bool Connection::TakeResponse(Response* resp) {
+  // Ignora pacotes de video que chegam antes da resposta RTSP
+  while (available() >= 4 && data()[0] == '$') {
+    size_t len = 4 + ((data()[2] << 8) | data()[3]);
+    if (available() < len) return false;
+    Consume(len);
+  }
   const char* begin = reinterpret_cast<const char*>(data());
   std::string view(begin, available());
   size_t end = view.find("\r\n\r\n");
